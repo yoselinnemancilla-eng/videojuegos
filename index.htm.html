@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encuesta de Videojuegos 🎮</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #6e8efb 0%, #a777e3 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header .emoji {
+            font-size: 40px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: white;
+            width: 10%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            padding: 30px;
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question {
+            font-size: 22px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 18px 20px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #495057;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            background: #4CAF50;
+            color: white;
+            border-color: #45a049;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .option-emoji {
+            font-size: 20px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-prev {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-prev:hover:not(:disabled) {
+            background: #f57c00;
+            transform: translateY(-2px);
+        }
+
+        .btn-next {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            background: #1976D2;
+            transform: translateY(-2px);
+        }
+
+        .btn-finish {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-finish:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .results-container {
+            padding: 40px;
+            text-align: center;
+            display: none;
+        }
+
+        .results-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .results-emoji {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .results-title {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .results-content {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: left;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .result-question {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .result-answer {
+            color: #4CAF50;
+            font-weight: 500;
+            font-size: 15px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-email {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-restart {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-history {
+            background: #9c27b0;
+            color: white;
+        }
+
+        .history-container {
+            padding: 30px;
+            display: none;
+        }
+
+        .history-container.active {
+            display: block;
+        }
+
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid #2196F3;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px 15px;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .question {
+                font-size: 18px;
+            }
+            
+            .question-container,
+            .results-container {
+                padding: 20px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Encabezado -->
+        <div class="header">
+            <div class="emoji">🎮</div>
+            <h1>ENCUESTA DE VIDEOJUEGOS</h1>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+        </div>
+
+        <!-- Contenedor de preguntas -->
+        <div id="questionContainer"></div>
+
+        <!-- Contenedor de resultados -->
+        <div class="results-container" id="resultsContainer">
+            <div class="results-emoji">🏆</div>
+            <h2 class="results-title">¡Encuesta Completada!</h2>
+            <p id="userInfo"></p>
+            <div class="results-content" id="resultsContent"></div>
+            <div class="action-buttons">
+                <button class="action-btn btn-email" onclick="sendEmail()">
+                    <span>📧</span> Enviar por Email
+                </button>
+                <button class="action-btn btn-history" onclick="showHistory()">
+                    <span>📊</span> Ver Historial
+                </button>
+                <button class="action-btn btn-restart" onclick="restartSurvey()">
+                    <span>🔄</span> Reiniciar
+                </button>
+            </div>
+        </div>
+
+        <!-- Contenedor de historial -->
+        <div class="history-container" id="historyContainer">
+            <h2 class="results-title">📊 Historial de Encuestas</h2>
+            <div class="results-content">
+                <div class="history-list" id="historyList"></div>
+            </div>
+            <div class="action-buttons">
+                <button class="action-btn btn-restart" onclick="showResults()">
+                    <span>⬅️</span> Volver a Resultados
+                </button>
+                <button class="action-btn btn-restart" onclick="restartSurvey()">
+                    <span>🏠</span> Nueva Encuesta
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de la encuesta
+        const questions = [
+            {
+                question: "¿CUÁNTAS HORAS JUEGAS POR SEMANA? 🏀",
+                options: ["POCO (menos de 1h)", "MEDIO (1 hora)", "MUCHO (más de 1h)"]
+            },
+            {
+                question: "¿QUIÉN TE AYUDA A ORGANIZAR EL TIEMPO? 🎮",
+                options: ["MAMÁ", "PAPÁ", "AMBOS", "OTROS"]
+            },
+            {
+                question: "¿CUÁL ES TU JUEGO FAVORITO? 🎮",
+                options: ["Minecraft", "ROBLOX", "Fortnite", "Otra"]
+            },
+            {
+                question: "¿JUEGAS SOLO O CON AMIGOS? 👥",
+                options: ["Solo", "Con amigos", "Ambos"]
+            },
+            {
+                question: "¿QUÉ PLATAFORMA USAS? 💻",
+                options: ["PC", "Consola", "Móvil", "Tablet"]
+            },
+            {
+                question: "¿CUÁNTOS DÍAS A LA SEMANA JUEGAS? 📅",
+                options: ["1-2 días", "3-4 días", "5-7 días"]
+            },
+            {
+                question: "¿HABLAS CON TUS PADRES SOBRE TUS JUEGOS? 🗣️",
+                options: ["Sí, siempre", "A veces", "Casi nunca"]
+            },
+            {
+                question: "¿TE GUSTARÍA APRENDER A PROGRAMAR JUEGOS? 👨‍💻",
+                options: ["Sí", "No", "Tal vez"]
+            },
+            {
+                question: "¿QUÉ TE GUSTA MÁS DE LOS VIDEOJUEGOS? ⭐",
+                options: ["La historia", "Los gráficos", "Jugar con amigos", "La creatividad"]
+            },
+            {
+                question: "¿CREES QUE JUEGAS DEMASIADO? ⏳",
+                options: ["Sí", "No", "No estoy seguro"]
+            }
+        ];
+
+        // Variables globales
+        let currentQuestion = 0;
+        let answers = [];
+        let userId = generateUserId();
+        const surveyHistory = JSON.parse(localStorage.getItem('surveyHistory')) || [];
+
+        // Generar ID único para usuario
+        function generateUserId() {
+            return 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        // Inicializar encuesta
+        function initSurvey() {
+            currentQuestion = 0;
+            answers = [];
+            userId = generateUserId();
+            updateProgress();
+            showQuestion();
+        }
+
+        // Mostrar pregunta actual
+        function showQuestion() {
+            const container = document.getElementById('questionContainer');
+            const question = questions[currentQuestion];
+            
+            container.innerHTML = `
+                <div class="question-container active">
+                    <div class="question">${question.question}</div>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option" onclick="selectOption(${index})" id="option${index}">
+                                <span class="option-emoji">${getEmojiForOption(currentQuestion, index)}</span>
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="navigation">
+                        <button class="btn btn-prev" onclick="prevQuestion()" ${currentQuestion === 0 ? 'disabled' : ''}>
+                            <span>👈</span> VOLVER
+                        </button>
+                        ${currentQuestion === questions.length - 1 ? 
+                            `<button class="btn btn-finish" onclick="finishSurvey()" id="finishBtn" disabled>
+                                <span>✅</span> TERMINAR
+                            </button>` :
+                            `<button class="btn btn-next" onclick="nextQuestion()" id="nextBtn" disabled>
+                                <span>👇</span> SIGUIENTE
+                            </button>`
+                        }
+                    </div>
+                </div>
+            `;
+            
+            // Si ya hay respuesta seleccionada para esta pregunta, mostrarla
+            if (answers[currentQuestion] !== undefined) {
+                selectOption(answers[currentQuestion]);
+            }
+        }
+
+        // Obtener emoji para opción
+        function getEmojiForOption(questionIndex, optionIndex) {
+            const emojis = [
+                ['⏰', '⏳', '🔥'],
+                ['👩', '👨', '👨‍👩‍👧', '👥'],
+                ['⛏️', '🧱', '🔫', '🎮'],
+                ['👤', '👥', '🤝'],
+                ['💻', '🎮', '📱', '📱'],
+                ['📅', '📆', '📅'],
+                ['🗣️', '🤐', '😶'],
+                ['💻', '❌', '🤔'],
+                ['📖', '🎨', '👥', '✨'],
+                ['⚠️', '✅', '❓']
+            ];
+            return emojis[questionIndex][optionIndex] || '👉';
+        }
+
+        // Seleccionar opción
+        function selectOption(optionIndex) {
+            // Remover selección anterior
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            
+            // Marcar como seleccionado
+            document.getElementById(`option${optionIndex}`).classList.add('selected');
+            
+            // Guardar respuesta
+            answers[currentQuestion] = optionIndex;
+            
+            // Habilitar botón siguiente/terminar
+            if (currentQuestion === questions.length - 1) {
+                document.getElementById('finishBtn').disabled = false;
+            } else {
+                document.getElementById('nextBtn').disabled = false;
+            }
+        }
+
+        // Siguiente pregunta
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                updateProgress();
+                showQuestion();
+            }
+        }
+
+        // Pregunta anterior
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                updateProgress();
+                showQuestion();
+            }
+        }
+
+        // Actualizar barra de progreso
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = `${progress}%`;
+        }
+
+        // Finalizar encuesta
+        function finishSurvey() {
+            // Guardar en historial
+            const surveyData = {
+                id: userId,
+                date: new Date().toLocaleString(),
+                answers: answers.map((answer, index) => ({
+                    question: questions[index].question,
+                    answer: questions[index].options[answer]
+                }))
+            };
+            
+            surveyHistory.unshift(surveyData);
+            localStorage.setItem('surveyHistory', JSON.stringify(surveyHistory));
+            
+            // Mostrar resultados
+            showResults();
+        }
+
+        // Mostrar resultados
+        function showResults() {
+            document.getElementById('questionContainer').style.display = 'none';
+            document.getElementById('historyContainer').classList.remove('active');
+            document.getElementById('resultsContainer').classList.add('active');
+            
+            // Mostrar información del usuario
+            document.getElementById('userInfo').textContent = 
+                `ID: ${userId} | Fecha: ${new Date().toLocaleString()}`;
+            
+            // Mostrar respuestas
+            const resultsContent = document.getElementById('resultsContent');
+            resultsContent.innerHTML = '';
+            
+            answers.forEach((answerIndex, index) => {
+                const answer = questions[index].options[answerIndex];
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.innerHTML = `
+                    <div class="result-question">${index + 1}. ${questions[index].question}</div>
+                    <div class="result-answer">→ ${answer}</div>
+                `;
+                resultsContent.appendChild(resultItem);
+            });
+        }
+
+        // Mostrar historial
+        function showHistory() {
+            document.getElementById('resultsContainer').classList.remove('active');
+            document.getElementById('historyContainer').classList.add('active');
+            
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            if (surveyHistory.length === 0) {
+                historyList.innerHTML = '<p style="text-align: center; color: #666;">No hay encuestas guardadas</p>';
+                return;
+            }
+            
+            surveyHistory.forEach((survey, index) => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                
+                let answersHtml = '';
+                survey.answers.forEach((item, i) => {
+                    answersHtml += `<div style="margin-bottom: 5px;"><strong>${i + 1}.</strong> ${item.answer}</div>`;
+                });
+                
+                historyItem.innerHTML = `
+                    <h3 style="color: #2196F3; margin-bottom: 10px;">Encuesta ${index + 1}</h3>
+                    <div style="color: #666; margin-bottom: 10px; font-size: 14px;">
+                        📅 ${survey.date} | 🆔 ${survey.id.substr(0, 15)}...
+                    </div>
+                    <div style="max-height: 150px; overflow-y: auto;">
+                        ${answersHtml}
+                    </div>
+                `;
+                
+                historyList.appendChild(historyItem);
+            });
+        }
+
+        // Enviar por email
+        function sendEmail() {
+            let emailBody = "RESULTADOS DE ENCUESTA DE VIDEOJUEGOS%0A%0A";
+            emailBody += "===============================%0A%0A";
+            emailBody += `ID: ${userId}%0A`;
+            emailBody += `Fecha: ${new Date().toLocaleString()}%0A%0A`;
+            
+            answers.forEach((answerIndex, index) => {
+                const answer = questions[index].options[answerIndex];
+                emailBody += `${index + 1}. ${questions[index].question}%0A`;
+                emailBody += `   Respuesta: ${answer}%0A%0A`;
+            });
+            
+            window.location.href = `mailto:?subject=Resultados Encuesta Videojuegos&body=${emailBody}`;
+        }
+
+        // Reiniciar encuesta
+        function restartSurvey() {
+            document.getElementById('resultsContainer').classList.remove('active');
+            document.getElementById('historyContainer').classList.remove('active');
+            document.getElementById('questionContainer').style.display = 'block';
+            initSurvey();
+        }
+
+        // Inicializar cuando se carga la página
+        document.addEventListener('DOMContentLoaded', () => {
+            initSurvey();
+        });
+    </script>
+</body>
+</html>
